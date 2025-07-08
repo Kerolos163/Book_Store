@@ -1,4 +1,4 @@
-const validation = require("../validation/user.validation");
+const validation = require("../validation/auther.validation");
 const express = require("express");
 const asyncHandler = require("express-async-handler");
 const Auther = require("../models/Auther");
