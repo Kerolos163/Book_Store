@@ -4,7 +4,7 @@ const ajv = new Ajv({ allErrors: true });
 const schema = {
   type: "object",
   properties: {
-    email: { type: "string", format: "email" },
+    email: { type: "string" },
     password: { type: "string", minLength: 6 },
   },
   required: ["email", "password"],

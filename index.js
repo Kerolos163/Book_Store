@@ -2,7 +2,8 @@
 const logger = require("./middlewares/logger");
 const express = require("express");
 const booksRoute = require("./routes/book.route");
-const userRoute = require("./routes/auther.route");
+const autherRoute = require("./routes/auther.route");
+const authRouter = require("./routes/auth.route");
 const mongoose = require("mongoose");
 const appError = require("./middlewares/error");
 //#endregion
@@ -15,14 +16,16 @@ mongoose
 
 const app = express();
 app.use(express.json());
-
 app.use(logger);
+
+//#region routes
+app.use("/api/auth", authRouter);
 app.use("/api/books", booksRoute);
-app.use("/api/users", userRoute);
+app.use("/api/users", autherRoute);
+//#endregion
 
 //#region error handling
 app.use(appError.NotFoundPath);
-
 app.use(appError.errorHandler);
 //#endregion
 

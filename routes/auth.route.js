@@ -1,0 +1,65 @@
+const express = require("express");
+const Auth = require("../models/User");
+const asyncHandler = require("express-async-handler");
+const registerValidation = require("../validation/register.validation");
+const loginValidation = require("../validation/login.validation");
+const httpStatus = require("../utils/http_state");
+const bcrypt = require("bcryptjs");
+const router = express.Router();
+
+router.post(
+  "/register",
+  asyncHandler(async (req, res, next) => {
+    if (!registerValidation(req.body)) {
+      return next(new Error(registerValidation.errors[0].message));
+    }
+    const ExistUser = await Auth.findOne({ email: req.body.email });
+    if (ExistUser) {
+      return next(new Error("User already exists"));
+    }
+
+    const hashPassword = await bcrypt.hash(req.body.password, 10);
+    new Auth({ ...req.body, password: hashPassword }).save();
+    res.status(201).json({
+      state: httpStatus.success,
+      data: {
+        firstName: req.body.firstName,
+        lastName: req.body.lastName,
+        email: req.body.email,
+      },
+    });
+  })
+);
+
+router.post(
+  "/login",
+  asyncHandler(async (req, res, next) => {
+    if (!loginValidation(req.body)) {
+      return next(new Error(loginValidation.errors[0].message));
+    }
+    const ExistUser = await Auth.findOne({ email: req.body.email });
+    if (!ExistUser) {
+      res.status(404);
+      return next(new Error("Invalid email or password"));
+    }
+
+    const isMatched = await bcrypt.compare(
+      req.body.password,
+      ExistUser.password
+    );
+
+    if (!isMatched) {
+      return next(new Error("Invalid email or password"));
+    }
+
+    res.status(200).json({
+      state: httpStatus.success,
+      data: {
+        firstName: ExistUser.firstName,
+        lastName: ExistUser.lastName,
+        email: ExistUser.email,
+      },
+    });
+  })
+);
+module.exports = router;
