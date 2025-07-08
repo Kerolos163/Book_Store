@@ -8,7 +8,7 @@ const router = express.Router();
 router
   .route("/")
   .get(
-    asyncHandler(async (req, res) => {
+    asyncHandler(async (req, res, next) => {
       const limit = req.query.limit || 10;
       const page = req.query.page || 1;
       const books = await Books.find({}, { __v: 0, createdAt: 0, updatedAt: 0 })
