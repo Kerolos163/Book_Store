@@ -38,9 +38,9 @@ router
   .route("/:id")
   .get(
     asyncHandler(async (req, res) => {
-      const book = await Books.findById(req.params.id).select(
-        "-__v -createdAt -updatedAt"
-      );
+      const book = await Books.findById(req.params.id)
+        .select("-__v -createdAt -updatedAt")
+        .populate("auther", ["_id", "firstName", "lastName"]);
       if (!book)
         res.status(404).send("The book with the given ID was not found");
       res.status(200).send({
