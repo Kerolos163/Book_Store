@@ -1,61 +1,94 @@
+const asyncHandler = require("express-async-handler");
+const Books = require("../models/Books");
 const validation = require("../validation/book.validation");
-const { Books } = require("../data_sourse");
+const httpStatus = require("../utils/http_state");
 const express = require("express");
 const router = express.Router();
 
 router
   .route("/")
-  .get((req, res) => {
-    res.json(Books);
-  })
-  .post((req, res) => {
-    if (!validation(req.body)) {
-      return res.status(400).json({ error: validation.errors[0].message });
-    }
+  .get(
+    asyncHandler(async (req, res) => {
+      const limit = req.query.limit || 10;
+      const page = req.query.page || 1;
+      const books = await Books.find({}, { __v: 0, createdAt: 0, updatedAt: 0 })
+        .populate("auther", ["_id", "firstName", "lastName"])
+        .limit(limit)
+        .skip((page - 1) * limit);
+      res.status(200).json(books);
+    })
+  )
+  .post(
+    asyncHandler(async (req, res) => {
+      if (!validation(req.body)) {
+        return res.status(400).json({ error: validation.errors[0].message });
+      }
+      const result = new Books(req.body).save();
 
-    const book = {
-      id: Books.length + 1,
-      title: req.body.title,
-    };
-    Books.push(book);
-    res.status(201).json(Books);
-  });
+      res.status(201).json({
+        state: httpStatus.success,
+        data: {
+          ...req.body,
+        },
+      });
+    })
+  );
 
 router
   .route("/:id")
-  .get((req, res) => {
-    const book = Books.find((b) => b.id === +req.params.id);
-    if (!book) res.status(404).send("The book with the given ID was not found");
-    res.status(200).send(book);
-  })
-  .put((req, res) => {
-    if (!validation(req.body)) {
-      return res.status(400).json({ error: validation.errors[0].message });
-    }
-
-    const book = Books.find((b) => b.id === +req.params.id);
-    if (!book) {
-      return res
-        .status(404)
-        .json({ error: "The book with the given ID was not found" });
-    }
-    Books.forEach((b) => {
-      if (b.id === +req.params.id) {
-        b.title = req.body.title;
+  .get(
+    asyncHandler(async (req, res) => {
+      const book = await Books.findById(req.params.id).select(
+        "-__v -createdAt -updatedAt"
+      );
+      if (!book)
+        res.status(404).send("The book with the given ID was not found");
+      res.status(200).send({
+        state: httpStatus.success,
+        data: book,
+      });
+    })
+  )
+  .put(
+    asyncHandler(async (req, res) => {
+      if (!validation(req.body)) {
+        return res.status(400).json({ error: validation.errors[0].message });
       }
-    });
-    res.status(200).json(Books);
-  })
-  .delete((req, res) => {
-    const book = Books.find((b) => b.id === +req.params.id);
-    if (!book) {
-      return res
-        .status(404)
-        .json({ error: "The book with the given ID was not found" });
-    }
-    const index = Books.indexOf(book);
-    Books.splice(index, 1);
-    res.status(200).json(Books);
-  });
+      const result = await Books.findByIdAndUpdate(
+        req.params.id,
+        {
+          $set: {
+            ...req.body,
+          },
+        },
+        { new: true }
+      ).select("-__v -createdAt -updatedAt");
+      if (!result) {
+        return res
+          .status(404)
+          .json({ error: "The book with the given ID was not found" });
+      }
+      res.status(200).json({
+        state: httpStatus.success,
+        data: result,
+      });
+    })
+  )
+  .delete(
+    asyncHandler(async (req, res) => {
+      const result = await Books.findByIdAndDelete(req.params.id).select(
+        "-__v -createdAt -updatedAt"
+      );
+      if (!result) {
+        return res
+          .status(404)
+          .json({ error: "The book with the given ID was not found" });
+      }
+      res.status(200).json({
+        state: httpStatus.success,
+        data: result,
+      });
+    })
+  );
 
 module.exports = router;

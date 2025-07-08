@@ -4,9 +4,16 @@ const ajv = new Ajv({ allErrors: true });
 const schema = {
   type: "object",
   properties: {
-    title: { type: "string" },
+    title: {
+      type: "string",
+      minLength: 3,
+      maxLength: 50,
+    },
+    auther: { type: "string" },
+    description: { type: "string" },
+    price: { type: "number", minimum: 0 },
   },
-  required: ["title"],
+  required: ["title", "auther", "description", "price"],
   additionalProperties: false,
 };
 const validate = ajv.compile(schema);
