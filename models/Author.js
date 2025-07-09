@@ -1,7 +1,7 @@
 const validator = require('validator');
 const mongoose = require("mongoose");
 
-const AutherSchema = new mongoose.Schema(
+const AuthorSchema = new mongoose.Schema(
   {
     firstName: {
       type: String,
@@ -28,4 +28,4 @@ const AutherSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-module.exports = mongoose.model("Auther", AutherSchema, "Auther");
+module.exports = mongoose.model("Author", AuthorSchema, "Author");

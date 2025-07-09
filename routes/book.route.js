@@ -13,7 +13,7 @@ router
       const limit = req.query.limit || 10;
       const page = req.query.page || 1;
       const books = await Books.find({}, { __v: 0, createdAt: 0, updatedAt: 0 })
-        .populate("auther", ["_id", "firstName", "lastName"])
+        .populate("author", ["_id", "firstName", "lastName"])
         .limit(limit)
         .skip((page - 1) * limit);
       res.status(200).json(books);
@@ -42,7 +42,7 @@ router
     asyncHandler(async (req, res) => {
       const book = await Books.findById(req.params.id)
         .select("-__v -createdAt -updatedAt")
-        .populate("auther", ["_id", "firstName", "lastName"]);
+        .populate("author", ["_id", "firstName", "lastName"]);
       if (!book)
         res.status(404).send("The book with the given ID was not found");
       res.status(200).send({

@@ -9,9 +9,9 @@ const BookSchema = new mongoose.Schema(
       minlength: 3,
       maxlength: 50,
     },
-    auther: {
+    author: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "Auther",
+      ref: "Author",
       required: true,
     },
     description: {

@@ -16,7 +16,7 @@ app.use(logger);
 //#region routes
 app.use("/api/auth", require("./routes/auth.route"));
 app.use("/api/books", require("./routes/book.route"));
-app.use("/api/authers", require("./routes/auther.route"));
+app.use("/api/authors", require("./routes/author.route"));
 app.use("/api/users", require("./routes/users.route"));
 //#endregion
 
