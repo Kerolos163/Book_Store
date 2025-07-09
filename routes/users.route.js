@@ -60,6 +60,23 @@ router
         data: users,
       });
     })
+  )
+  .delete(
+    verifytokenAndAdmin,
+    asyncHandler(async (req, res, next) => {
+      const user = await User.findByIdAndDelete(req.params.id).select(
+        "-__v -createdAt -updatedAt -password"
+      );
+      if (!user) {
+        res.status(404);
+        return next(new Error("User not found"));
+      }
+
+      res.status(200).json({
+        state: httpStatus.success,
+        data: user,
+      });
+    })
   );
 
 router.get(
