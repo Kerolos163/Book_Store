@@ -78,6 +78,7 @@ router.post(
       data: {
         firstName: ExistUser.firstName,
         lastName: ExistUser.lastName,
+        role: ExistUser.role,
         email: ExistUser.email,
         token,
       },

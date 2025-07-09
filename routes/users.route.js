@@ -10,39 +10,57 @@ const {
 } = require("../middlewares/verifyToken");
 
 const router = express.Router();
-router.put(
-  "/:id",
-  verifytokenAndAuthorization,
-  asyncHandler(async (req, res, next) => {
-    if (!validation(req.body)) {
-      return next(new Error(validation.errors[0].message));
-    }
+router
+  .route("/:id")
+  .put(
+    verifytokenAndAuthorization,
+    asyncHandler(async (req, res, next) => {
+      if (!validation(req.body)) {
+        return next(new Error(validation.errors[0].message));
+      }
 
-    if (req.body.password) {
-      const hashPassword = await bcrypt.hash(req.body.password, 10);
-      req.body.password = hashPassword;
-    }
+      if (req.body.password) {
+        const hashPassword = await bcrypt.hash(req.body.password, 10);
+        req.body.password = hashPassword;
+      }
 
-    const updateUser = await User.findByIdAndUpdate(
-      req.params.id,
-      {
-        $set: {
-          ...req.body,
+      const updateUser = await User.findByIdAndUpdate(
+        req.params.id,
+        {
+          $set: {
+            ...req.body,
+          },
         },
-      },
-      { new: true }
-    ).select("-__v -createdAt -updatedAt -password");
+        { new: true }
+      ).select("-__v -createdAt -updatedAt -password");
 
-    if (!updateUser) {
-      return next(new Error("User not found"));
-    }
+      if (!updateUser) {
+        return next(new Error("User not found"));
+      }
 
-    res.status(200).json({
-      state: httpStatus.success,
-      data: updateUser,
-    });
-  })
-);
+      res.status(200).json({
+        state: httpStatus.success,
+        data: updateUser,
+      });
+    })
+  )
+  .get(
+    verifytokenAndAdmin,
+    asyncHandler(async (req, res, next) => {
+      const users = await User.findById(req.params.id).select(
+        "-__v -createdAt -updatedAt -password"
+      );
+      if (!users) {
+        res.status(404);
+        return next(new Error("User not found"));
+      }
+
+      res.status(200).json({
+        state: httpStatus.success,
+        data: users,
+      });
+    })
+  );
 
 router.get(
   "/",
