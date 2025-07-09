@@ -20,7 +20,7 @@ const importBooks = async () => {
 //! remove data
 const removeBooks = async () => {
   try {
-    await Book.deleteMany(books);
+    await Book.deleteMany();
     console.log("Data removed...☠️");
   } catch (err) {
     console.log(err);
