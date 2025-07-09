@@ -1,29 +1,23 @@
 //#region imports'
 const logger = require("./middlewares/logger");
 const express = require("express");
-const booksRoute = require("./routes/book.route");
-const autherRoute = require("./routes/auther.route");
-const authRouter = require("./routes/auth.route");
-const userRoute = require("./routes/users.route");
-const mongoose = require("mongoose");
+const connectDB = require("./config/db");
 const appError = require("./middlewares/error");
 //#endregion
-require("dotenv").config();
 
-mongoose
-  .connect(process.env.MONGODB_URI)
-  .then(() => console.log("Connected to MongoDB...👍"))
-  .catch((err) => console.log(err + "☠️"));
+require("dotenv").config();
+//! connect to DB
+connectDB();
 
 const app = express();
 app.use(express.json());
 app.use(logger);
 
 //#region routes
-app.use("/api/auth", authRouter);
-app.use("/api/books", booksRoute);
-app.use("/api/authers", autherRoute);
-app.use("/api/users", userRoute);
+app.use("/api/auth", require("./routes/auth.route"));
+app.use("/api/books", require("./routes/book.route"));
+app.use("/api/authers", require("./routes/auther.route"));
+app.use("/api/users", require("./routes/users.route"));
 //#endregion
 
 //#region error handling
