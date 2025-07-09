@@ -6,6 +6,7 @@ const schema = {
   properties: {
     firstName: { type: "string", minLength: 3, maxLength: 50 },
     lastName: { type: "string", minLength: 3, maxLength: 50 },
+    role: { type: "string" },
     email: { type: "string" },
     password: { type: "string", minLength: 6 },
   },

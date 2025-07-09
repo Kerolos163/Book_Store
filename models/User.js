@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
 const validator = require("validator");
+const role = require("../utils/role");
 
 const userSchema = new mongoose.Schema(
   {
@@ -29,6 +30,11 @@ const userSchema = new mongoose.Schema(
       required: true,
       trim: true,
       minlength: 5,
+    },
+    role: {
+      type: String,
+      enum: [role.admin, role.user],
+      default: role.user,
     },
   },
   { timestamps: true }

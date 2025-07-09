@@ -20,19 +20,24 @@ router.post(
     }
 
     const hashPassword = await bcrypt.hash(req.body.password, 10);
-    new Auth({ ...req.body, password: hashPassword }).save();
+    const newUser = await new Auth({
+      ...req.body,
+      password: hashPassword,
+    }).save();
     const token = await generateJWT({
-      id: ExistUser._id,
-      firstName: ExistUser.firstName,
-      lastName: ExistUser.lastName,
-      email: ExistUser.email,
+      id: newUser._id,
+      firstName: newUser.firstName,
+      lastName: newUser.lastName,
+      role: newUser.role,
+      email: newUser.email,
     });
     res.status(201).json({
       state: httpStatus.success,
       data: {
-        firstName: req.body.firstName,
-        lastName: req.body.lastName,
-        email: req.body.email,
+        firstName: newUser.firstName,
+        lastName: newUser.lastName,
+        role: newUser.role,
+        email: newUser.email,
         token,
       },
     });
@@ -64,6 +69,7 @@ router.post(
       id: ExistUser._id,
       firstName: ExistUser.firstName,
       lastName: ExistUser.lastName,
+      role: ExistUser.role,
       email: ExistUser.email,
     });
 
