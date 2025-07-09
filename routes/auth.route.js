@@ -5,6 +5,8 @@ const registerValidation = require("../validation/register.validation");
 const loginValidation = require("../validation/login.validation");
 const httpStatus = require("../utils/http_state");
 const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
+const generateJWT = require("../utils/generateJWT");
 const router = express.Router();
 
 router.post(
@@ -20,12 +22,19 @@ router.post(
 
     const hashPassword = await bcrypt.hash(req.body.password, 10);
     new Auth({ ...req.body, password: hashPassword }).save();
+    const token = await generateJWT({
+      id: ExistUser._id,
+      firstName: ExistUser.firstName,
+      lastName: ExistUser.lastName,
+      email: ExistUser.email,
+    });
     res.status(201).json({
       state: httpStatus.success,
       data: {
         firstName: req.body.firstName,
         lastName: req.body.lastName,
         email: req.body.email,
+        token,
       },
     });
   })
@@ -52,12 +61,20 @@ router.post(
       return next(new Error("Invalid email or password"));
     }
 
+    const token = await generateJWT({
+      id: ExistUser._id,
+      firstName: ExistUser.firstName,
+      lastName: ExistUser.lastName,
+      email: ExistUser.email,
+    });
+
     res.status(200).json({
       state: httpStatus.success,
       data: {
         firstName: ExistUser.firstName,
         lastName: ExistUser.lastName,
         email: ExistUser.email,
+        token,
       },
     });
   })
