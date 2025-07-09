@@ -4,6 +4,7 @@ const express = require("express");
 const booksRoute = require("./routes/book.route");
 const autherRoute = require("./routes/auther.route");
 const authRouter = require("./routes/auth.route");
+const userRoute = require("./routes/users.route");
 const mongoose = require("mongoose");
 const appError = require("./middlewares/error");
 //#endregion
@@ -21,7 +22,8 @@ app.use(logger);
 //#region routes
 app.use("/api/auth", authRouter);
 app.use("/api/books", booksRoute);
-app.use("/api/users", autherRoute);
+app.use("/api/authers", autherRoute);
+app.use("/api/users", userRoute);
 //#endregion
 
 //#region error handling

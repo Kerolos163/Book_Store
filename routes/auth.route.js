@@ -5,7 +5,6 @@ const registerValidation = require("../validation/register.validation");
 const loginValidation = require("../validation/login.validation");
 const httpStatus = require("../utils/http_state");
 const bcrypt = require("bcryptjs");
-const jwt = require("jsonwebtoken");
 const generateJWT = require("../utils/generateJWT");
 const router = express.Router();
 
