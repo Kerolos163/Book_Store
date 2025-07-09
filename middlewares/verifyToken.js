@@ -44,6 +44,7 @@ const verifytokenAndAuthorization = (req, res, next) => {
 };
 const verifytokenAndAdmin = (req, res, next) => {
   verifyToken(req, res, () => {
+
     if (req.user.role === role.admin) {
       next();
     } else {

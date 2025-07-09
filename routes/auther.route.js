@@ -3,6 +3,7 @@ const express = require("express");
 const asyncHandler = require("express-async-handler");
 const Auther = require("../models/Auther");
 const httpStatus = require("../utils/http_state");
+const { verifytokenAndAdmin } = require("../middlewares/verifyToken");
 
 const router = express.Router();
 router
@@ -21,6 +22,7 @@ router
     })
   )
   .post(
+    verifytokenAndAdmin,
     asyncHandler(async (req, res) => {
       if (!validation(req.body)) {
         res.status(400).json({ error: validation.errors[0].message });
@@ -52,6 +54,7 @@ router
     })
   )
   .put(
+    verifytokenAndAdmin,
     asyncHandler(async (req, res) => {
       if (!validation(req.body)) {
         res.status(400).json({ error: validation.errors[0].message });
@@ -74,6 +77,7 @@ router
     })
   )
   .delete(
+    verifytokenAndAdmin,
     asyncHandler(async (req, res) => {
       const user = await Auther.findById(req.params.id);
       if (!user) {

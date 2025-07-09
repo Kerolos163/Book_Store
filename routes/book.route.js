@@ -4,6 +4,7 @@ const validation = require("../validation/book.validation");
 const httpStatus = require("../utils/http_state");
 const express = require("express");
 const router = express.Router();
+const { verifytokenAndAdmin } = require("../middlewares/verifyToken");
 
 router
   .route("/")
@@ -19,6 +20,7 @@ router
     })
   )
   .post(
+    verifytokenAndAdmin,
     asyncHandler(async (req, res) => {
       if (!validation(req.body)) {
         return res.status(400).json({ error: validation.errors[0].message });
@@ -50,6 +52,7 @@ router
     })
   )
   .put(
+    verifytokenAndAdmin,
     asyncHandler(async (req, res) => {
       if (!validation(req.body)) {
         return res.status(400).json({ error: validation.errors[0].message });
@@ -75,6 +78,7 @@ router
     })
   )
   .delete(
+    verifytokenAndAdmin,
     asyncHandler(async (req, res) => {
       const result = await Books.findByIdAndDelete(req.params.id).select(
         "-__v -createdAt -updatedAt"
