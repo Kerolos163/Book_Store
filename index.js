@@ -3,6 +3,7 @@ const logger = require("./middlewares/logger");
 const express = require("express");
 const connectDB = require("./config/db");
 const appError = require("./middlewares/error");
+const path = require("path");
 //#endregion
 
 require("dotenv").config();
@@ -10,6 +11,10 @@ require("dotenv").config();
 connectDB();
 
 const app = express();
+
+//? Static Folder
+app.use(express.static(path.join(__dirname, "images")));
+
 app.use(express.json());
 app.use(logger);
 
@@ -18,6 +23,7 @@ app.use("/api/auth", require("./routes/auth.route"));
 app.use("/api/books", require("./routes/book.route"));
 app.use("/api/authors", require("./routes/author.route"));
 app.use("/api/users", require("./routes/users.route"));
+app.use("/api/upload", require("./routes/upload.route"));
 //#endregion
 
 //#region error handling
