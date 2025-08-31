@@ -4,6 +4,8 @@ const express = require("express");
 const connectDB = require("./config/db");
 const appError = require("./middlewares/error");
 const path = require("path");
+const helmet = require("helmet");
+var cors = require("cors");
 //#endregion
 
 require("dotenv").config();
@@ -17,6 +19,9 @@ app.use(express.static(path.join(__dirname, "images")));
 
 app.use(express.json());
 app.use(logger);
+
+app.use(helmet());
+app.use(cors());
 
 //#region routes
 app.use("/api/auth", require("./routes/auth.route"));
